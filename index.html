@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收入支出成本计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* 回报指标模块 */
+        .indicators-section {
+            background: #fff8dc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .indicator-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .indicator-label {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .indicator-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2ed573;
+            min-width: 120px;
+            text-align: right;
+        }
+
+        .calc-btn {
+            display: block;
+            width: 200px;
+            margin: 20px auto 0;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffa502 0%, #ff7f50 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 三个模块区域 */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .module-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .module-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .income-title {
+            color: #2ed573;
+            border-color: #2ed573;
+        }
+
+        .expense-title {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
+        .cost-title {
+            color: #5f27cd;
+            border-color: #5f27cd;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.95rem;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-unit {
+            color: #666;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .formula {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .divider {
+            height: 1px;
+            background: #ddd;
+            margin: 10px 0;
+        }
+
+        /* 结果显示区域 */
+        .result-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            color: #333;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre;
+            line-height: 1.4;
+            overflow-x: auto;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .indicators-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .input-unit {
+                font-size: 0.8rem;
+                margin-top: 3px;
+            }
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 收入支出成本计算器</h1>
+            <p>专业的商业地产投资分析工具</p>
+        </div>
+
+        <!-- 回报指标模块 -->
+        <div class="indicators-section">
+            <div class="section-title">📊 回报指标</div>
+            <div class="indicators-grid">
+                <div class="indicator-item">
+                    <span class="indicator-label">1️⃣ 持有商业NOI</span>
+                    <span class="indicator-value" id="noi">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">2️⃣ 第三个完整年NOI</span>
+                    <span class="indicator-value" id="noi_year3">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">3️⃣ 第三个完整年NOI Yield</span>
+                    <span class="indicator-value" id="noi_yield">0.00</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">4️⃣ 持有商业NPI</span>
+                    <span class="indicator-value" id="npi">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">5️⃣ 第三个完整年NPI</span>
+                    <span class="indicator-value" id="npi_year3">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">6️⃣ 第三个完整年NPI Yield</span>
+                    <span class="indicator-value" id="npi_yield">0.00</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">7️⃣ 总成本</span>
+                    <span class="indicator-value" id="total_cost">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">8️⃣ 土地总成本</span>
+                    <span class="indicator-value" id="land_cost">0.00 万元</span>
+                </div>
+                <div class="indicator-item">
+                    <span class="indicator-label">9️⃣ 开发总成本</span>
+                    <span class="indicator-value" id="development_cost">0.00 万元</span>
+                </div>
+            </div>
+            <button class="calc-btn" onclick="calculateAll()">🔄 汇总计算</button>
+        </div>
+
+        <!-- 三个模块 -->
+        <div class="modules-grid">
+            <!-- 收入模块 -->
+            <div class="module-section">
+                <div class="module-title income-title">💰 收入模块</div>
+                <div id="income-section"></div>
+            </div>
+
+            <!-- 支出模块 -->
+            <div class="module-section">
+                <div class="module-title expense-title">💸 支出模块</div>
+                <div id="expense-section"></div>
+            </div>
+
+            <!-- 成本模块 -->
+            <div class="module-section">
+                <div class="module-title cost-title">💎 成本模块</div>
+                <div id="cost-section"></div>
+            </div>
+        </div>
+
+        <!-- 计算按钮 -->
+        <div style="text-align: center; margin: 20px 0;">
+            <button class="calc-btn" style="width: 300px;" onclick="calculateDetailed()">📊 详细计算</button>
+        </div>
+
+        <!-- 结果显示 -->
+        <div class="result-section" id="result-section" style="display: none;">
+            <div class="result-title">📈 计算结果</div>
+            <div class="result-content" id="result-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // 存储年份数据
+        let yearlyData = [];
+
+        // 初始化输入字段
+        function createInputFields() {
+            // 收入模块
+            let incomeHTML = `
+                <div class="input-group">
+                    <label class="input-label">🏢 租金单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="rent_price" value="133" step="0.01">
+                        <span class="input-unit">元/㎡/月</span>
+                    </div>
+                    <div class="formula">租金收入 = 单价 × 面积 × 出租率 × 12个月</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📐 租金面积</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="rent_area" value="80167" step="1">
+                        <span class="input-unit">㎡</span>
+                    </div>
+                    <div class="formula">实际可租赁面积</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📊 出租率</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="rent_rate" value="95" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">实际出租面积占总租赁面积的比例</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🎯 推广场地单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="promo_price" value="6" step="0.01">
+                        <span class="input-unit">元/㎡/月</span>
+                    </div>
+                    <div class="formula">推广收入 = 单价 × 面积 × 出租率 × 12个月</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📏 推广场地面积</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="promo_area" value="138092" step="1">
+                        <span class="input-unit">㎡</span>
+                    </div>
+                    <div class="formula">可用于推广的场地面积</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📈 推广出租率</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="promo_rate" value="95" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">实际推广出租面积占总推广面积的比例</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🏛️ 租售比</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="rental_rate" value="11" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">广告收入 = 租金收入 / 租售比 × 广告费率</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📢 广告费率</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="ad_rate" value="0.2" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">广告收入占总收入的比例</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🏠 物业单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="property_price" value="48" step="0.01">
+                        <span class="input-unit">元/㎡/月</span>
+                    </div>
+                    <div class="formula">物业收入 = 单价 × 面积 × 出租率 × 12个月</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📐 物业面积</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="property_area" value="80167" step="1">
+                        <span class="input-unit">㎡</span>
+                    </div>
+                    <div class="formula">物业管理的面积</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📊 物业出租率</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="property_rate" value="95" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">物业实际出租面积占总物业面积的比例</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🚗 停车场总收入</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="parking_price" value="40" step="1">
+                        <span class="input-unit">万元/月</span>
+                    </div>
+                    <div class="formula">停车场年收入 = 月度收入 × 月数</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📅 停车场月数</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="parking_months" value="12" step="1">
+                        <span class="input-unit">月</span>
+                    </div>
+                    <div class="formula">停车场收入月数</div>
+                </div>
+            `;
+            document.getElementById('income-section').innerHTML = incomeHTML;
+
+            // 支出模块
+            let expenseHTML = `
+                <div class="input-group">
+                    <label class="input-label">📢 营销推广费率 - 前3年</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="expense_rate_1to3" value="7.6" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">营销推广费 = 总收入 × 费率</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📢 营销推广费率 - 第4-5年</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="expense_rate_4to5" value="6.7" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">📢 营销推广费率 - 第6年及以后</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="expense_rate_6plus" value="5.5" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">💼 人工支出人数</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="labor_count" value="67" step="1">
+                        <span class="input-unit">人</span>
+                    </div>
+                    <div class="formula">人工支出 = 人数 × 工资/年 ÷ 12 × 月度累计增长</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">💰 人工工资</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="labor_salary" value="250000" step="1">
+                        <span class="input-unit">元/年</span>
+                    </div>
+                    <div class="formula">工资月度增长率: 0.2%</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">📋 行政管理人数</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="admin_count" value="67" step="1">
+                        <span class="input-unit">人</span>
+                    </div>
+                    <div class="formula">行政管理支出 = 人数 × 行政费/年 ÷ 12 × 月度累计增长</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">💵 行政管理费</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="admin_fee" value="50000" step="1">
+                        <span class="input-unit">元/年</span>
+                    </div>
+                    <div class="formula">行政费月度增长率: 0.2%</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🏢 物业管理单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="property_expense_price" value="40" step="1">
+                        <span class="input-unit">元/月</span>
+                    </div>
+                    <div class="formula">物业管理支出 = 租金面积 × 出租率 × 单价 × 12个月</div>
+                    <div class="formula">增长率: 每5年增长5%</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🔧 房屋大修费率 - 前5年</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="repair_rate_1to5" value="0.1" step="0.01">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">大修费 = 开发成本 × 费率</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">🔧 房屋大修费率 - 第6年及以后</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="repair_rate_6plus" value="0.2" step="0.01">
+                        <span class="input-unit">%</span>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">⚙️ 营运年支出</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="operation_expense" value="300" step="1">
+                        <span class="input-unit">万元/年</span>
+                    </div>
+                    <div class="formula">固定营运支出</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">💻 IT年支出</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="it_expense" value="65" step="1">
+                        <span class="input-unit">万元/年</span>
+                    </div>
+                    <div class="formula">IT支出月度增长率: 0.2%</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🏗️ 开发单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="development_unit_price" value="14758" step="1">
+                        <span class="input-unit">元/㎡</span>
+                    </div>
+                    <div class="formula">用于计算大修费基础</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">📊 基础管理费率</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="basic_fee_rate" value="4" step="0.1">
+                        <span class="input-unit">%</span>
+                    </div>
+                    <div class="formula">基础管理费 = 收入合计 × 费率 ÷ 1.06</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">🏆 品牌管理费</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="brand_fee_yearly" value="300" step="1">
+                        <span class="input-unit">万元/年</span>
+                    </div>
+                    <div class="formula">品牌管理费 = 一年品牌费总额 ÷ 1.06</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">👔 店总输出费</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="manager_fee_yearly" value="159" step="1">
+                        <span class="input-unit">万元/年</span>
+                    </div>
+                    <div class="formula">店总输出费 = 一年店总输出费总额 ÷ 1.06</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">🎫 物业酬金单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="property_commission_price" value="1.59" step="0.01">
+                        <span class="input-unit">元/㎡/月</span>
+                    </div>
+                    <div class="formula">物业经营酬金 = 物业酬金单价 × 推广场地面积 × 12个月 ÷ 1.06</div>
+                </div>
+            `;
+            document.getElementById('expense-section').innerHTML = expenseHTML;
+
+            // 成本模块
+            let costHTML = `
+                <div class="input-group">
+                    <label class="input-label">🏗️ 开发单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="cost_development_price" value="14758" step="1">
+                        <span class="input-unit">元/㎡</span>
+                    </div>
+                    <div class="formula">开发成本 = 租金面积 × 开发单价</div>
+                </div>
+                <div class="divider"></div>
+                <div class="input-group">
+                    <label class="input-label">🌍 计容面积</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="land_area" value="118092" step="1">
+                        <span class="input-unit">㎡</span>
+                    </div>
+                    <div class="formula">可用于建设的土地面积</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">🏞️ 土地单价</label>
+                    <div class="input-row">
+                        <input type="number" class="input-field" id="land_unit_price" value="3856.87" step="0.01">
+                        <span class="input-unit">元/㎡</span>
+                    </div>
+                    <div class="formula">土地成本 = 计容面积 × 土地单价</div>
+                </div>
+                <div class="divider"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="calc-btn" style="width: 150px;" onclick="calculateCost()">📊 计算成本</button>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                    <div style="font-weight: bold; margin-bottom: 10px; color: #5f27cd;">💎 成本关键指标</div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>总成本:</span>
+                        <span id="display_total_cost" style="font-weight: bold; color: #8e44ad;">0.00 万元</span>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin-top: 10px;">
+                        <div style="font-weight: bold; margin-bottom: 5px; color: #333;">📈 成本明细</div>
+                        <div id="cost_detail" style="font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; color: #666; white-space: pre-wrap;">点击「计算」按钮查看成本明细\n\n</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('cost-section').innerHTML = costHTML;
+        }
+
+        // 获取输入值
+        function getValue(id) {
+            const el = document.getElementById(id);
+            return el ? parseFloat(el.value) || 0 : 0;
+        }
+
+        // 计算成本
+        function calculateCost() {
+            const rentArea = getValue('rent_area');
+            const developmentUnitPrice = getValue('cost_development_price');
+            const landArea = getValue('land_area');
+            const landUnitPrice = getValue('land_unit_price');
+
+            const developmentCost = rentArea * developmentUnitPrice / 10000;
+            const landCost = landArea * landUnitPrice / 10000;
+            const totalCost = developmentCost + landCost;
+
+            document.getElementById('total_cost').textContent = totalCost.toFixed(2) + ' 万元';
+            document.getElementById('development_cost').textContent = developmentCost.toFixed(2) + ' 万元';
+            document.getElementById('land_cost').textContent = landCost.toFixed(2) + ' 万元';
+
+            document.getElementById('display_total_cost').textContent = totalCost.toFixed(2) + ' 万元';
+
+            const detail = `═══════════════════════════════════════════
+           成本计算明细
+═══════════════════════════════════════════
+
+【开发成本】
+租金面积: ${rentArea} ㎡
+开发单价: ${developmentUnitPrice} 元/㎡
+───────────────────────────────────────────
+开发成本 = ${rentArea} × ${developmentUnitPrice} ÷ 10000
+开发成本 = ${developmentCost.toFixed(2)} 万元
+
+【土地成本】
+计容面积: ${landArea} ㎡
+土地单价: ${landUnitPrice} 元/㎡
+───────────────────────────────────────────
+土地成本 = ${landArea} × ${landUnitPrice} ÷ 10000
+土地成本 = ${landCost.toFixed(2)} 万元
+
+【总成本】
+总成本 = 开发成本 + 土地成本
+总成本 = ${developmentCost.toFixed(2)} + ${landCost.toFixed(2)}
+总成本 = ${totalCost.toFixed(2)} 万元
+
+═══════════════════════════════════════════`;
+
+            document.getElementById('cost_detail').textContent = detail;
+
+            return { developmentCost, landCost, totalCost };
+        }
+
+        // 计算所有
+        function calculateAll() {
+            const costData = calculateCost();
+            const yearlyData = calculateYearlyData();
+
+            if (yearlyData.length > 0) {
+                const year3 = yearlyData[2];
+
+                // 计算持有商业（15年累计）的汇总
+                let totalIncomeAll = 0;
+                let totalExpenseAll = 0;
+                let totalBasicFee = 0;
+                let totalBrandFee = 0;
+                let totalManagerFee = 0;
+                let totalPropertyCommission = 0;
+                let totalCommissionFee = 0;
+
+                yearlyData.forEach(year => {
+                    totalIncomeAll += year.totalIncome;
+                    totalExpenseAll += year.totalExpense;
+                    totalBasicFee += year.basicFee;
+                    totalBrandFee += year.brandFee;
+                    totalManagerFee += year.managerFee;
+                    totalPropertyCommission += year.propertyCommission;
+                    totalCommissionFee += year.commissionFee;
+                });
+
+                const totalOperationFee = totalBasicFee + totalBrandFee + totalManagerFee + totalPropertyCommission + totalCommissionFee;
+
+                // 持有商业NOI = 15年总收入 - 15年总支出 + 15年运营期收费
+                const holdingNoi = totalIncomeAll - totalExpenseAll + totalOperationFee;
+
+                // 持有商业NPI = 15年总收入 - 15年总支出
+                const holdingNpi = totalIncomeAll - totalExpenseAll;
+
+                // 第三年运营期收费
+                const year3OperationFee = year3.basicFee + year3.brandFee + year3.managerFee + year3.propertyCommission + year3.commissionFee;
+
+                // 第三年NOI = 第三年总收入 - 第三年总支出 + 第三年运营期收费（单位：元）
+                const noiYear3 = year3.totalIncome - year3.totalExpense + year3OperationFee;
+
+                // 第三年NPI = 第三年总收入 - 第三年总支出（单位：元）
+                const npiYear3 = year3.totalIncome - year3.totalExpense;
+
+                // NOI = 持有商业NOI
+                const noi = holdingNoi;
+                // NPI = 持有商业NPI
+                const npi = holdingNpi;
+
+                // NOI Yield = 第三年NOI / 总成本
+                const noiYield = costData.totalCost > 0 ? (noiYear3 / 10000 / costData.totalCost) : 0;
+                // NPI Yield = 第三年NPI / 总成本
+                const npiYield = costData.totalCost > 0 ? (npiYear3 / 10000 / costData.totalCost) : 0;
+
+                // 调试输出
+                console.log('========== 第三年NOI计算明细 ==========');
+                console.log('第三年总收入 (year3.totalIncome):', year3.totalIncome);
+                console.log('第三年总支出 (year3.totalExpense):', year3.totalExpense);
+                console.log('  - 营销支出:', year3.marketingExpense);
+                console.log('  - 人工支出:', year3.laborExpense);
+                console.log('  - 行政支出:', year3.adminExpense);
+                console.log('  - 物业支出:', year3.propertyExpense);
+                console.log('  - 大修费:', year3.repairExpense);
+                console.log('  - 营运支出:', year3.operationExpense);
+                console.log('  - IT支出:', year3.itExpense);
+                console.log('  - 房产税:', year3.propertyTax);
+                console.log('  - 基础管理费:', year3.basicFee);
+                console.log('  - 品牌管理费:', year3.brandFee);
+                console.log('  - 店总输出费:', year3.managerFee);
+                console.log('  - 物业经营酬金:', year3.propertyCommission);
+                console.log('  - 提成管理费:', year3.commissionFee);
+                console.log('第三年运营期收费合计 (year3OperationFee):', year3OperationFee);
+                console.log('第三年NOI =', year3.totalIncome, '-', year3.totalExpense, '+', year3OperationFee, '=', noiYear3);
+                console.log('==========================================');
+
+                document.getElementById('noi').textContent = (noi / 10000).toFixed(2) + ' 万元';
+                document.getElementById('noi_year3').textContent = (noiYear3 / 10000).toFixed(2) + ' 万元';
+                document.getElementById('noi_yield').textContent = (noiYield * 100).toFixed(2);
+                document.getElementById('npi').textContent = (npi / 10000).toFixed(2) + ' 万元';
+                document.getElementById('npi_year3').textContent = (npiYear3 / 10000).toFixed(2) + ' 万元';
+                document.getElementById('npi_yield').textContent = (npiYield * 100).toFixed(2);
+            }
+        }
+
+        // 计算年度数据
+        function calculateYearlyData() {
+            const rentPrice = getValue('rent_price');
+            const rentArea = getValue('rent_area');
+            const rentRate = getValue('rent_rate') / 100;
+            const promoPrice = getValue('promo_price');
+            const promoArea = getValue('promo_area');
+            const promoRate = getValue('promo_rate') / 100;
+            const rentalRate = getValue('rental_rate') / 100;
+            const adRate = getValue('ad_rate') / 100;
+            const propertyPrice = getValue('property_price');
+            const propertyArea = getValue('property_area');
+            const propertyRate = getValue('property_rate') / 100;
+            const parkingPrice = getValue('parking_price') * 10000; // 转换为元
+            const parkingMonths = getValue('parking_months');
+            const expenseRate1to3 = getValue('expense_rate_1to3') / 100;
+            const expenseRate4to5 = getValue('expense_rate_4to5') / 100;
+            const expenseRate6plus = getValue('expense_rate_6plus') / 100;
+            const laborCount = getValue('labor_count');
+            const laborSalary = getValue('labor_salary');
+            const adminCount = getValue('admin_count');
+            const adminFee = getValue('admin_fee');
+            const propertyExpensePrice = getValue('property_expense_price');
+            const repairRate1to5 = getValue('repair_rate_1to5') / 100;
+            const repairRate6plus = getValue('repair_rate_6plus') / 100;
+            const operationExpense = getValue('operation_expense') * 10000; // 转换为元
+            const itExpense = getValue('it_expense') * 10000; // 转换为元
+            const developmentUnitPrice = getValue('development_unit_price');
+            const basicFeeRate = getValue('basic_fee_rate') / 100;
+            const brandFeeYearly = getValue('brand_fee_yearly') * 10000; // 转换为元
+            const managerFeeYearly = getValue('manager_fee_yearly') * 10000; // 转换为元
+            const propertyCommissionPrice = getValue('property_commission_price');
+
+            const growthRates = [0, 6, 6, 8, 6, 6, 8, 6, 6, 8, 5, 5, 5, 5, 5];
+            const maxYears = 15;
+
+            // 注意: rent_price 是元/㎡/月,所以需要乘以12个月
+            const initialRent = rentPrice * rentArea * rentRate * 12;
+            const fixedPromoIncome = promoPrice * promoArea * promoRate * 12;
+            const initialPropertyIncome = propertyPrice * propertyArea * propertyRate * 12;
+            const parkingIncomePerYear = parkingPrice * parkingMonths;
+
+            const initialLaborExpense = laborCount * laborSalary / 12;
+            const initialAdminExpense = adminCount * adminFee / 12;
+            const monthlyGrowthRate = 0.002;
+
+            const initialPropertyExpense = rentArea * rentRate * propertyExpensePrice * 12;
+            const initialOperationExpense = operationExpense;
+            const initialItExpense = itExpense / 12;
+
+            const developmentCostTotal = rentArea * developmentUnitPrice;
+            const landAreaCost = getValue('land_area');
+            const landUnitPrice = getValue('land_unit_price');
+            const landCostTotal = landAreaCost * landUnitPrice;
+
+            const yearlyData = [];
+            let currentRent = initialRent;
+            let currentPropertyIncome = initialPropertyIncome;
+            let currentPropertyExpense = initialPropertyExpense;
+
+            for (let year = 0; year < maxYears; year++) {
+                if (year >= 0) {
+                    const growthRate = growthRates[year] / 100;
+                    currentRent = currentRent * (1 + growthRate);
+                }
+
+                if (year > 0 && year % 5 === 0) {
+                    currentPropertyIncome = currentPropertyIncome * 1.05;
+                }
+
+                if (year > 0 && year % 5 === 0) {
+                    currentPropertyExpense = currentPropertyExpense * 1.05;
+                }
+
+                const rentIncome = currentRent;
+                const propertyIncome = currentPropertyIncome;
+                const propertyExpense = currentPropertyExpense;
+
+                const repairExpense = year < 5 ?
+                    developmentCostTotal * repairRate1to5 :
+                    developmentCostTotal * repairRate6plus;
+
+                // 调试：第三年大修费计算
+                if (year === 2) {
+                    console.log('========== 第三年大修费计算明细 ==========');
+                    console.log('rentArea:', rentArea);
+                    console.log('developmentUnitPrice:', developmentUnitPrice);
+                    console.log('developmentCostTotal = rentArea × developmentUnitPrice =', rentArea, '×', developmentUnitPrice, '=', developmentCostTotal);
+                    console.log('repairRate1to5:', repairRate1to5);
+                    console.log('repairExpense = developmentCostTotal × repairRate1to5 =', developmentCostTotal, '×', repairRate1to5, '=', repairExpense);
+                    console.log('==========================================');
+                }
+
+                const fixedPromo = fixedPromoIncome;
+                const adIncome = rentIncome / rentalRate * adRate;
+                const parkingIncome = year >= 1 ? parkingIncomePerYear : 0;
+
+                const totalIncome = rentIncome + fixedPromo + adIncome + propertyIncome + parkingIncome;
+
+                let expenseRate;
+                if (year < 3) {
+                    expenseRate = expenseRate1to3;
+                } else if (year < 5) {
+                    expenseRate = expenseRate4to5;
+                } else {
+                    expenseRate = expenseRate6plus;
+                }
+                const marketingExpense = totalIncome * expenseRate;
+
+                let laborExpense = 0;
+                for (let month = 0; month < 12; month++) {
+                    laborExpense += initialLaborExpense * Math.pow(1 + monthlyGrowthRate, year * 12 + month);
+                }
+
+                let adminExpense = 0;
+                for (let month = 0; month < 12; month++) {
+                    adminExpense += initialAdminExpense * Math.pow(1 + monthlyGrowthRate, year * 12 + month);
+                }
+
+                const operationExpenseYear = operationExpense;
+
+                let itExpenseYear = 0;
+                for (let month = 0; month < 12; month++) {
+                    itExpenseYear += initialItExpense * Math.pow(1 + monthlyGrowthRate, year * 12 + month);
+                }
+
+                const propertyTaxPart1 = (rentIncome + parkingIncome) * 0.12;
+                const propertyTaxPart2 = (developmentCostTotal + landCostTotal) * (1 - rentRate) * 0.7 * 0.012;
+                const propertyTax = propertyTaxPart1 + propertyTaxPart2;
+
+                const basicFee = totalIncome * basicFeeRate / 1.06;
+                const brandFee = brandFeeYearly / 1.06;
+                const managerFee = managerFeeYearly / 1.06;
+                const propertyCommission = propertyCommissionPrice * promoArea * 12 / 1.06;
+
+                const otherExpenses = marketingExpense + laborExpense + adminExpense + propertyExpense +
+                    repairExpense + operationExpenseYear + itExpenseYear + propertyTax;
+                const totalIncomeExceptCommission = totalIncome - basicFee - brandFee - managerFee - propertyCommission - otherExpenses;
+                const commissionFee = totalIncomeExceptCommission / (1.06 / 0.08 + 1);
+
+                const totalExpense = marketingExpense + laborExpense + adminExpense + propertyExpense +
+                    repairExpense + operationExpenseYear + itExpenseYear + propertyTax + basicFee + brandFee +
+                    managerFee + propertyCommission + commissionFee;
+
+                const netIncome = totalIncome - totalExpense;
+
+                yearlyData.push({
+                    year: year + 1,
+                    rent: rentIncome,
+                    fixedPromo,
+                    ad: adIncome,
+                    property: propertyIncome,
+                    parking: parkingIncome,
+                    totalIncome,
+                    marketingExpense,
+                    laborExpense,
+                    adminExpense,
+                    propertyExpense,
+                    repairExpense,
+                    operationExpense: operationExpenseYear,
+                    itExpense: itExpenseYear,
+                    propertyTax,
+                    basicFee,
+                    brandFee,
+                    managerFee,
+                    propertyCommission,
+                    commissionFee,
+                    developmentCost: developmentCostTotal,
+                    landCost: landCostTotal,
+                    totalExpense,
+                    netIncome
+                });
+            }
+
+            return yearlyData;
+        }
+
+        // 详细计算
+        function calculateDetailed() {
+            const yearlyData = calculateYearlyData();
+            const costData = calculateCost();
+
+            let result = "=".repeat(200) + "\n";
+            result += "年份   租金(元)     推广(元)     广告(元)     物业(元)   停车场(元)    总收入(元)    营销支出(元)  人工支出(元)  行政支出(元)  物业支出(元)  大修费(元)   营运支出(元)  IT支出(元)   房产税(元)   基础管理(元)  品牌管理(元)  店总输出(元)  物业酬金(元)  提成管理(元)  开发成本(元)  土地成本(元)  总支出(元)    净收入(元)\n";
+            result += "-".repeat(200) + "\n";
+
+            yearlyData.forEach(year => {
+                result += `第${year.year.toString().padStart(2, ' ')}年 ${year.rent.toFixed(0).padStart(11)} ${year.fixedPromo.toFixed(0).padStart(11)} ${year.ad.toFixed(0).padStart(11)} ${year.property.toFixed(0).padStart(11)} ${year.parking.toFixed(0).padStart(11)} ${year.totalIncome.toFixed(0).padStart(13)} ${year.marketingExpense.toFixed(0).padStart(11)} ${year.laborExpense.toFixed(0).padStart(11)} ${year.adminExpense.toFixed(0).padStart(11)} ${year.propertyExpense.toFixed(0).padStart(11)} ${year.repairExpense.toFixed(0).padStart(11)} ${year.operationExpense.toFixed(0).padStart(11)} ${year.itExpense.toFixed(0).padStart(11)} ${year.propertyTax.toFixed(0).padStart(11)} ${year.basicFee.toFixed(0).padStart(11)} ${year.brandFee.toFixed(0).padStart(11)} ${year.managerFee.toFixed(0).padStart(11)} ${year.propertyCommission.toFixed(0).padStart(11)} ${year.commissionFee.toFixed(0).padStart(11)} ${year.developmentCost.toFixed(0).padStart(11)} ${year.landCost.toFixed(0).padStart(11)} ${year.totalExpense.toFixed(0).padStart(13)} ${year.netIncome.toFixed(0).padStart(13)}\n`;
+            });
+
+            result += "-".repeat(200) + "\n";
+
+            // 汇总统计
+            const totalRent = yearlyData.reduce((sum, item) => sum + item.rent, 0);
+            const totalFixedPromo = yearlyData.reduce((sum, item) => sum + item.fixedPromo, 0);
+            const totalAd = yearlyData.reduce((sum, item) => sum + item.ad, 0);
+            const totalProperty = yearlyData.reduce((sum, item) => sum + item.property, 0);
+            const totalParking = yearlyData.reduce((sum, item) => sum + item.parking, 0);
+            const totalAll = yearlyData.reduce((sum, item) => sum + item.totalIncome, 0);
+            const totalMarketingExpense = yearlyData.reduce((sum, item) => sum + item.marketingExpense, 0);
+            const totalLaborExpense = yearlyData.reduce((sum, item) => sum + item.laborExpense, 0);
+            const totalAdminExpense = yearlyData.reduce((sum, item) => sum + item.adminExpense, 0);
+            const totalPropertyExpense = yearlyData.reduce((sum, item) => sum + item.propertyExpense, 0);
+            const totalRepairExpense = yearlyData.reduce((sum, item) => sum + item.repairExpense, 0);
+            const totalOperationExpense = yearlyData.reduce((sum, item) => sum + item.operationExpense, 0);
+            const totalItExpense = yearlyData.reduce((sum, item) => sum + item.itExpense, 0);
+            const totalPropertyTax = yearlyData.reduce((sum, item) => sum + item.propertyTax, 0);
+            const totalBasicFee = yearlyData.reduce((sum, item) => sum + item.basicFee, 0);
+            const totalBrandFee = yearlyData.reduce((sum, item) => sum + item.brandFee, 0);
+            const totalManagerFee = yearlyData.reduce((sum, item) => sum + item.managerFee, 0);
+            const totalPropertyCommission = yearlyData.reduce((sum, item) => sum + item.propertyCommission, 0);
+            const totalCommissionFee = yearlyData.reduce((sum, item) => sum + item.commissionFee, 0);
+            const totalDevelopmentCost = yearlyData.reduce((sum, item) => sum + item.developmentCost, 0);
+            const totalLandCost = yearlyData.reduce((sum, item) => sum + item.landCost, 0);
+            const totalAllExpense = yearlyData.reduce((sum, item) => sum + item.totalExpense, 0);
+            const totalNetIncome = yearlyData.reduce((sum, item) => sum + item.netIncome, 0);
+
+            result += `累计    ${totalRent.toFixed(0).padStart(11)} ${totalFixedPromo.toFixed(0).padStart(11)} ${totalAd.toFixed(0).padStart(11)} ${totalProperty.toFixed(0).padStart(11)} ${totalParking.toFixed(0).padStart(11)} ${totalAll.toFixed(0).padStart(13)} ${totalMarketingExpense.toFixed(0).padStart(11)} ${totalLaborExpense.toFixed(0).padStart(11)} ${totalAdminExpense.toFixed(0).padStart(11)} ${totalPropertyExpense.toFixed(0).padStart(11)} ${totalRepairExpense.toFixed(0).padStart(11)} ${totalOperationExpense.toFixed(0).padStart(11)} ${totalItExpense.toFixed(0).padStart(11)} ${totalPropertyTax.toFixed(0).padStart(11)} ${totalBasicFee.toFixed(0).padStart(11)} ${totalBrandFee.toFixed(0).padStart(11)} ${totalManagerFee.toFixed(0).padStart(11)} ${totalPropertyCommission.toFixed(0).padStart(11)} ${totalCommissionFee.toFixed(0).padStart(11)} ${totalDevelopmentCost.toFixed(0).padStart(11)} ${totalLandCost.toFixed(0).padStart(11)} ${totalAllExpense.toFixed(0).padStart(13)} ${totalNetIncome.toFixed(0).padStart(13)}\n`;
+            result += "=".repeat(200) + "\n\n";
+
+            // 年增长率
+            result += "📊 年增长率明细:\n";
+            for (let i = 0; i < growthRates.length; i++) {
+                result += `第${i + 1}年增长率: ${growthRates[i]}%  `;
+                if ((i + 1) % 5 === 0) result += "\n";
+            }
+            result += "\n\n";
+
+            // 统计摘要
+            const avgTotal = totalAll / maxYears;
+            const avgRent = totalRent / maxYears;
+            const growthTotal = (yearlyData[maxYears - 1].rent - yearlyData[0].rent) / yearlyData[0].rent * 100;
+
+            result += "📈 统计摘要:\n";
+            result += `  • 平均年收入: ${avgTotal.toFixed(2)} 元\n`;
+            result += `  • 平均租金收入: ${avgRent.toFixed(2)} 元\n`;
+            result += `  • 15年累计总收入: ${totalAll.toFixed(2)} 元\n`;
+            result += `  • 租金收入总增幅: ${growthTotal.toFixed(2)}%\n`;
+
+            document.getElementById('result-content').textContent = result;
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 初始化
+        window.onload = function() {
+            createInputFields();
+        };
+    </script>
+</body>
+</html>
